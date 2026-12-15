@@ -5,7 +5,7 @@ import express from "express";
 import bodyParser from "body-parser";
 import nodemailer from "nodemailer";
 import admin from "firebase-admin";
-import serviceAccount from "../futur-e-docs-firebase-adminsdk-fbsvc-827d0a5ca2.json" with { type: "json" };
+import serviceAccount from "../futur-e-saas-firebase-adminsdk-fbsvc-6b3802d90b.json" with { type: "json" };
 import multer from "multer";
 import { Storage } from "@google-cloud/storage";
 
@@ -17,7 +17,7 @@ const upload = multer({
 });
 
 const storage = new Storage({
-  keyFilename: "./futur-e-docs-firebase-adminsdk-fbsvc-827d0a5ca2.json",
+  keyFilename: "./futur-e-saas-firebase-adminsdk-fbsvc-6b3802d90b.json",
 });
 
 const bucket = storage.bucket("gs://futur-e-docs.firebasestorage.app");

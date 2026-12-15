@@ -31,7 +31,7 @@ app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 const serviceAccountPath =
     process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-    "./futur-e-saas-firebase-adminsdk-fbsvc-6b3802d90b.json";
+    "./futur-e-docs-firebase-adminsdk-fbsvc-827d0a5ca2.json";
 
 const serviceAccount = JSON.parse(
     fs.readFileSync(serviceAccountPath, "utf8")
@@ -1543,6 +1543,89 @@ app.use((error, req, res, next) => {
         message: "Internal server error",
     });
 });
+
+
+
+// LOCAL-ONLY USER CREATION — NO AUTHENTICATION REQUIRED
+app.post("/local-create-user", async (req, res) => {
+    console.log(req.body);
+    
+    try {
+        // Never allow this route in production.
+        if (
+            process.env.NODE_ENV === "production" ||
+            process.env.LOCAL_USER_BOOTSTRAP !== "true"
+        ) {
+            return res.status(403).json({
+                error: "Local user creation is disabled."
+            });
+        }
+
+        // Only accept requests originating directly from localhost.
+        const remoteAddress = req.socket.remoteAddress;
+
+        const isLocalhost = [
+            "127.0.0.1",
+            "::1",
+            "::ffff:127.0.0.1"
+        ].includes(remoteAddress);
+
+        if (!isLocalhost) {
+            return res.status(403).json({
+                error: "This route is only available locally."
+            });
+        }
+
+        const { username, password, email } = req.body;
+
+        if (!username || !password || !email) {
+            return res.status(400).json({
+                error: "Username, password and email are required."
+            });
+        }
+
+        const existingUser = await db
+            .collection("users")
+            .where("username", "==", username)
+            .limit(1)
+            .get();
+
+        if (!existingUser.empty) {
+            return res.status(409).json({
+                error: "Username already exists."
+            });
+        }
+
+        const hash = await bcrypt.hash(
+            password + (process.env.PEPPER || ""),
+            15
+        );
+
+        await db.collection("users").add({
+            username,
+            password: hash,
+            email,
+            rights: {
+                user: true,
+                admin: false,
+                marketing: false
+            }
+        });
+
+        return res.status(201).json({
+            status: "success",
+            message: "User created successfully."
+        });
+
+    } catch (error) {
+        console.error("Local user creation error:", error);
+
+        return res.status(500).json({
+            error: "Failed to create user."
+        });
+    }
+});
+
 
 // ============================================================
 // START SERVER
