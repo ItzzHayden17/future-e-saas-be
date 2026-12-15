@@ -17,7 +17,7 @@ const upload = multer({
 });
 
 const storage = new Storage({
-  keyFilename: "./futur-e-docs-firebase-adminsdk-fbsvc-2f4fb93b31.json",
+  keyFilename: "./futur-e-docs-firebase-adminsdk-fbsvc-827d0a5ca2.json",
 });
 
 const bucket = storage.bucket("gs://futur-e-docs.firebasestorage.app");

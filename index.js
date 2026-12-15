@@ -31,7 +31,7 @@ app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 const serviceAccountPath =
     process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-    "./futur-e-saas-firebase-adminsdk-fbsvc-3eac3fd621.json";
+    "./futur-e-saas-firebase-adminsdk-fbsvc-6b3802d90b.json";
 
 const serviceAccount = JSON.parse(
     fs.readFileSync(serviceAccountPath, "utf8")
