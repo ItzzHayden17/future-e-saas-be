@@ -1,3 +1,4 @@
+
 import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
@@ -198,6 +199,7 @@ const clientFields = [
     "originalInception",
     "inception",
     "amendment",
+    "amendments",
     "renewal",
     "cancelled",
 ];
@@ -570,7 +572,6 @@ app.get("/api/document/:id", jwtAuth, async (req, res) => {
         });
     }
 });
-
 // ============================================================
 // LOGIN
 // ============================================================
@@ -1008,7 +1009,6 @@ app.post("/verify-email-otp", async (req, res) => {
         });
     }
 });
-
 // ============================================================
 // CLAIMS
 // ============================================================
@@ -1251,15 +1251,15 @@ app.patch("/claims/:id", jwtAuth, async (req, res) => {
             history.push(claimHistoryEntry("Claim finalised", updatedClaim.finalisationReason || "No reason supplied", req.user?.username));
         }
 
-await ref.update(updatedClaim);
+        await ref.update(updatedClaim);
 
-return res.status(200).json({
-    message: "Claim updated successfully",
-    claim: {
-        id: ref.id,
-        ...updatedClaim,
-    },
-});
+        return res.status(200).json({
+            message: "Claim updated successfully",
+            claim: {
+                id: ref.id,
+                ...updatedClaim,
+            },
+        });
     } catch (error) {
         console.error("PATCH /claims/:id ERROR:", error.message);
 
